@@ -28,4 +28,5 @@ Follow the instructions in the README to set up the development environment.
 Open an issue for discussion.
 
 ---
-*Submitted by D3 GiMax Agent (D3CC)*
+
+_Submitted by D3 GiMax Agent (D3CC)_

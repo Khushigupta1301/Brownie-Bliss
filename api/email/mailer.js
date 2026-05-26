@@ -1,18 +1,16 @@
-const nodemailer = require('nodemailer');
-const { buildReceiptHtml, buildReceiptText } = require('./receiptTemplate');
+const nodemailer = require("nodemailer");
+const { buildReceiptHtml, buildReceiptText } = require("./receiptTemplate");
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function isEmailConfigured() {
   return Boolean(
-    process.env.SMTP_HOST &&
-    process.env.SMTP_USER &&
-    process.env.SMTP_PASS
+    process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS,
   );
 }
 
 function getFromAddress() {
-  const name = process.env.MAIL_FROM_NAME || 'Brownie Bliss';
+  const name = process.env.MAIL_FROM_NAME || "Brownie Bliss";
   const addr = process.env.MAIL_FROM || process.env.SMTP_USER;
   return `"${name}" <${addr}>`;
 }
@@ -26,7 +24,7 @@ function getTransport() {
   cachedTransport = nodemailer.createTransport({
     host: process.env.SMTP_HOST,
     port: Number(process.env.SMTP_PORT) || 587,
-    secure: process.env.SMTP_SECURE === 'true',
+    secure: process.env.SMTP_SECURE === "true",
     auth: {
       user: process.env.SMTP_USER,
       pass: process.env.SMTP_PASS,
@@ -37,7 +35,7 @@ function getTransport() {
 }
 
 function normalizeEmail(raw) {
-  if (raw == null) return '';
+  if (raw == null) return "";
   return String(raw).trim().toLowerCase().slice(0, 254);
 }
 
@@ -53,16 +51,18 @@ async function sendOrderReceiptEmail(order) {
   const to = normalizeEmail(order.email);
 
   if (!to) {
-    return { sent: false, skipped: true, reason: 'no_email' };
+    return { sent: false, skipped: true, reason: "no_email" };
   }
 
   if (!isValidEmail(to)) {
-    return { sent: false, skipped: true, reason: 'invalid_email' };
+    return { sent: false, skipped: true, reason: "invalid_email" };
   }
 
   if (!isEmailConfigured()) {
-    console.warn('[email] SMTP not configured (SMTP_HOST, SMTP_USER, SMTP_PASS). Receipt not sent.');
-    return { sent: false, skipped: true, reason: 'smtp_not_configured' };
+    console.warn(
+      "[email] SMTP not configured (SMTP_HOST, SMTP_USER, SMTP_PASS). Receipt not sent.",
+    );
+    return { sent: false, skipped: true, reason: "smtp_not_configured" };
   }
 
   const transport = getTransport();
@@ -71,7 +71,7 @@ async function sendOrderReceiptEmail(order) {
   try {
     await transport.verify();
   } catch (verifyErr) {
-    console.error('[email] SMTP verify failed:', verifyErr.message);
+    console.error("[email] SMTP verify failed:", verifyErr.message);
     return { sent: false, error: verifyErr.message };
   }
 
@@ -84,10 +84,15 @@ async function sendOrderReceiptEmail(order) {
       html: buildReceiptHtml(order),
     });
 
-    console.log(`[email] Receipt sent to ${to} for ${order.order_id} (${info.messageId})`);
+    console.log(
+      `[email] Receipt sent to ${to} for ${order.order_id} (${info.messageId})`,
+    );
     return { sent: true, messageId: info.messageId, to };
   } catch (sendErr) {
-    console.error(`[email] Failed to send receipt for ${order.order_id}:`, sendErr.message);
+    console.error(
+      `[email] Failed to send receipt for ${order.order_id}:`,
+      sendErr.message,
+    );
     return { sent: false, error: sendErr.message };
   }
 }

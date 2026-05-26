@@ -5,12 +5,12 @@
 function buildReceiptHtml(order) {
   const items = Array.isArray(order.items) ? order.items : [];
   const created = order.confirmed_at || order.created_at || new Date();
-  const dateStr = new Date(created).toLocaleString('en-IN', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
+  const dateStr = new Date(created).toLocaleString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
   });
 
   const itemRows = items
@@ -18,14 +18,14 @@ function buildReceiptHtml(order) {
       (i) => `
       <tr>
         <td style="padding:12px 8px;border-bottom:1px solid #f0e6dc;font-family:'Segoe UI',Arial,sans-serif;font-size:14px;color:#3d2b1f;">
-          ${escapeHtml(i.emoji || '🍫')} ${escapeHtml(i.name)}
+          ${escapeHtml(i.emoji || "🍫")} ${escapeHtml(i.name)}
         </td>
         <td style="padding:12px 8px;border-bottom:1px solid #f0e6dc;text-align:center;font-size:14px;color:#5c4a3a;">${i.qty}</td>
         <td style="padding:12px 8px;border-bottom:1px solid #f0e6dc;text-align:right;font-size:14px;color:#5c4a3a;">₹${formatInr(i.price)}</td>
         <td style="padding:12px 8px;border-bottom:1px solid #f0e6dc;text-align:right;font-size:14px;font-weight:600;color:#3d2b1f;">₹${formatInr(i.price * i.qty)}</td>
-      </tr>`
+      </tr>`,
     )
-    .join('');
+    .join("");
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -120,37 +120,38 @@ function buildReceiptHtml(order) {
 function buildReceiptText(order) {
   const items = Array.isArray(order.items) ? order.items : [];
   const lines = items.map(
-    (i) => `  ${i.emoji || '🍫'} ${i.name} × ${i.qty} = ₹${formatInr(i.price * i.qty)}`
+    (i) =>
+      `  ${i.emoji || "🍫"} ${i.name} × ${i.qty} = ₹${formatInr(i.price * i.qty)}`,
   );
   return [
-    'Brownie Bliss — Payment Receipt',
+    "Brownie Bliss — Payment Receipt",
     `Order: ${order.order_id}`,
     `Customer: ${order.customer_name}`,
     `Phone: +91 ${order.phone}`,
-    '',
-    'Items:',
+    "",
+    "Items:",
     ...lines,
-    '',
+    "",
     `Total: ₹${formatInr(order.total)}`,
     `Address: ${order.address}, ${order.city} - ${order.pincode}`,
-    '',
-    'Thank you for your order!',
-  ].join('\n');
+    "",
+    "Thank you for your order!",
+  ].join("\n");
 }
 
 function escapeHtml(str) {
-  if (str == null) return '';
+  if (str == null) return "";
   return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
 }
 
 function formatInr(n) {
   const num = Number(n);
-  if (!Number.isFinite(num)) return '0';
-  return num.toLocaleString('en-IN');
+  if (!Number.isFinite(num)) return "0";
+  return num.toLocaleString("en-IN");
 }
 
 module.exports = { buildReceiptHtml, buildReceiptText };
